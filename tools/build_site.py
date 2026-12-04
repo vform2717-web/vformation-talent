@@ -26,7 +26,7 @@ slugify = lambda s: re.sub(r"[^a-z0-9]+", "-", s.lower()).strip("-")
 
 PUBLIC_KEYS = ["name", "type", "headline", "location", "formats", "ctaLabel", "summary", "highlights", "tags", "topics",
                "talks", "audiences", "proof", "events", "testimonials", "books", "ventures", "links", "videos", "press",
-               "collabWant", "collabOffer", "collabMeet", "showcaseLink", "titles",
+               "collabWant", "collabOffer", "collabMeet", "showcaseLink", "featureLink", "titles",
                "bookingAgency", "bookingAgent", "bookingPhone", "bookingEmail", "bookingUrl"]
 
 
@@ -113,7 +113,11 @@ for item in manifest:
             dst = f"docs/{len(docs_pub) + 1}{os.path.splitext(hits[0])[1].lower()}"
             shutil.copy(hits[0], os.path.join(d, dst))
             docs_pub.append({"title": x.get("title") or x.get("name", ""), "note": x.get("note", ""), "src": dst})
-    pubdata = dict(data, stagePhotosPublic=rel_photos, showcasePublic=rel_videos, brandsPublic=brands_pub, docsPublic=docs_pub)
+    feature_rel = ""
+    if item.get("feature"):
+        feature_rel = "feature" + (os.path.splitext(item["feature"])[1].lower() or ".mp4")
+        shutil.copy(item["feature"], os.path.join(d, feature_rel))
+    pubdata = dict(data, stagePhotosPublic=rel_photos, showcasePublic=rel_videos, brandsPublic=brands_pub, docsPublic=docs_pub, featurePublic=feature_rel)
     with tempfile.TemporaryDirectory() as tmp:
         dj, ph, out = os.path.join(tmp, "d.json"), os.path.join(tmp, "h.jpg"), os.path.join(tmp, "p.html")
         json.dump(pubdata, open(dj, "w", encoding="utf-8"))
@@ -139,6 +143,7 @@ for item in manifest:
         "photo": f"{BASE}{photo_url}" if photo_url else "",
         "photos": [f"{BASE}{slug}/{p}" for p in rel_photos],
         "showcaseVideos": [dict(v, src=f"{BASE}{slug}/{v['src']}") for v in rel_videos],
+        "featureVideo": f"{BASE}{slug}/{feature_rel}" if feature_rel else "",
         "brands": [dict(b, src=f"{BASE}{slug}/{b['src']}") if b.get("src") else b for b in brands_pub],
         "updatedAt": data.get("updatedAt", ""),
         "base": BASE,

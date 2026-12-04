@@ -123,7 +123,25 @@ if any(data.get(k) for k, _ in ckeys):
     cards = "".join(f'<div class="ccard"><h3>{l}</h3>{ul(data[k])}</div>' for k, l in ckeys if data.get(k))
     collab_html = sec("How we can work together", f'<div class="collab">{cards}</div>')
 aud = [a.strip() for a in str(data.get("audiences", "")).split(",") if a.strip()]
+
+# full-width feature video under the summary; left out entirely when there is none
+def feature_html():
+    src = data.get("featurePublic") or ""
+    if src:
+        return f'<div class="feature"><video controls preload="metadata" playsinline src="{e(src)}" aria-label="{e(first)} feature video"></video></div>'
+    link = href(data.get("featureLink", ""))
+    if not link:
+        return ""
+    m = re.search(r"(?:youtube\.com/(?:watch\?(?:.*&)?v=|embed/|shorts/|live/)|youtu\.be/)([\w-]{6,})", link)
+    v = re.search(r"vimeo\.com/(?:video/)?(\d+)", link)
+    emb = f"https://www.youtube-nocookie.com/embed/{m.group(1)}?rel=0" if m else (f"https://player.vimeo.com/video/{v.group(1)}" if v else "")
+    if emb:
+        return f'<div class="feature"><iframe src="{e(emb)}" title="{e(first)} feature video" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen loading="lazy"></iframe></div>'
+    return f'<div class="feature feature-link"><a class="btn primary" href="{e(link)}" target="_blank" rel="noopener">&#9654; Watch {e(first)}&#39;s video</a></div>'
+
+
 glance = f"""<div class="sec-h"><h2>At a glance</h2></div><p class="lead">{e(data.get("summary"))}</p>
+{feature_html()}
 {f'<ul class="hl">{"".join(stat(h) for h in data.get("highlights", []))}</ul>' if data.get("highlights") else ""}
 {f'<p class="seen">As seen in <b>{" · ".join(e(x) for x in seen_in)}</b></p>' if seen_in else ""}"""
 blocks = [
@@ -353,6 +371,11 @@ blockquote{{border-left-color:var(--gold);font-size:1rem}}
 .thumbs img{{width:84px;height:64px;object-fit:cover;border-radius:8px;display:block;max-width:100%}}
 .reel-empty{{border:2px dashed var(--line);border-radius:14px;padding:22px;display:flex;flex-direction:column;gap:10px;align-items:flex-start;background:var(--surface)}}
 .showcase video{{width:100%;max-width:100%;border-radius:14px;background:#000;display:block;aspect-ratio:16/9}}
+html,body{{overflow-x:clip}}
+.feature{{width:100vw;margin-left:calc(50% - 50vw);background:#000}}
+.feature video,.feature iframe{{display:block;width:100%;max-height:86vh;aspect-ratio:16/9;object-fit:contain;background:#000;border:0}}
+.feature-link{{display:flex;justify-content:center;align-items:center;padding:56px 16px;background:var(--band)}}
+@media print{{.feature{{display:none}}}}
 /* print / PDF: light theme, full-bleed bands, no interactive bits */
 .print-only{{display:none}}
 @media print{{
