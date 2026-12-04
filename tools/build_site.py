@@ -30,6 +30,22 @@ PUBLIC_KEYS = ["name", "type", "headline", "location", "formats", "ctaLabel", "s
                "bookingAgency", "bookingAgent", "bookingPhone", "bookingEmail", "bookingUrl"]
 
 
+def web_video(src, dst):
+    """Copy a video so every browser plays it: iPhone HEVC/.mov is re-encoded to H.264 MP4 (kept under 1080p). Falls back to a plain copy."""
+    try:
+        codec = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=codec_name", "-of", "csv=p=0", src],
+                               capture_output=True, text=True, timeout=60).stdout.strip()
+        if codec == "h264" and src.lower().endswith(".mp4"):
+            shutil.copy(src, dst)
+            return
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", src, "-c:v", "libx264", "-preset", "veryfast", "-crf", "23",
+                        "-vf", "scale='min(1920,iw)':-2", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", dst],
+                       check=True, timeout=1800)
+    except Exception as err:
+        print("video convert skipped:", err)
+        shutil.copy(src, dst)
+
+
 def sha(p):
     return hashlib.sha1(open(p, "rb").read()).hexdigest()
 
@@ -88,8 +104,8 @@ for item in manifest:
         src, flt = (v, "") if isinstance(v, str) else (v["src"], v.get("filter", ""))
         os.makedirs(os.path.join(d, "videos"), exist_ok=True)
         ext = os.path.splitext(src)[1] or ".mp4"
-        shutil.copy(src, os.path.join(d, "videos", f"{i + 1}{ext}"))
-        rel_videos.append({"src": f"videos/{i + 1}{ext}", "filter": flt})
+        web_video(src, os.path.join(d, "videos", f"{i + 1}.mp4"))
+        rel_videos.append({"src": f"videos/{i + 1}.mp4", "filter": flt})
 
     # brand logos: files named <asset id>.<ext> in the manifest's "assets_dir"; names alone show as wordmarks
     import glob
@@ -115,8 +131,8 @@ for item in manifest:
             docs_pub.append({"title": x.get("title") or x.get("name", ""), "note": x.get("note", ""), "src": dst})
     feature_rel = ""
     if item.get("feature"):
-        feature_rel = "feature" + (os.path.splitext(item["feature"])[1].lower() or ".mp4")
-        shutil.copy(item["feature"], os.path.join(d, feature_rel))
+        feature_rel = "feature.mp4"
+        web_video(item["feature"], os.path.join(d, feature_rel))
     pubdata = dict(data, stagePhotosPublic=rel_photos, showcasePublic=rel_videos, brandsPublic=brands_pub, docsPublic=docs_pub, featurePublic=feature_rel)
     with tempfile.TemporaryDirectory() as tmp:
         dj, ph, out = os.path.join(tmp, "d.json"), os.path.join(tmp, "h.jpg"), os.path.join(tmp, "p.html")
