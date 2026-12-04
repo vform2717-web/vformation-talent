@@ -160,6 +160,8 @@ blocks = [
     (None, sec(f"Find {first} online", links_html(data.get("links", [])).replace('class="links"', 'class="links pills"') if data.get("links") else ""), ""),
     ("tint", showcase_html, ""),
 ]
+_fe = feature_html()
+FEATURE_END = (f'<div class="band white"><div class="wrap"><section class="sec"><div class="sec-h"><h2>Watch {e(first)}</h2></div>{_fe}</section></div></div>' if _fe else "")
 pdf_name = re.sub(r"[^a-z0-9]+", "-", data["name"].lower()).strip("-") + ".pdf"
 subject_q = "Booking%20inquiry%3A%20" + "%20".join(data["name"].split())
 contact_rows = []
@@ -375,7 +377,7 @@ blockquote{{border-left-color:var(--gold);font-size:1rem}}
 .reel-empty{{border:2px dashed var(--line);border-radius:14px;padding:22px;display:flex;flex-direction:column;gap:10px;align-items:flex-start;background:var(--surface)}}
 .showcase video{{width:100%;max-width:100%;border-radius:14px;background:#000;display:block;aspect-ratio:16/9}}
 html,body{{overflow-x:clip}}
-.feature{{width:100vw;margin-left:calc(50% - 50vw);background:#000}}
+.feature{{width:100%;background:#000;border-radius:14px;overflow:hidden}}
 .feature video,.feature iframe{{display:block;width:100%;max-height:86vh;aspect-ratio:16/9;object-fit:contain;background:#000;border:0}}
 .feature{{position:relative}}
 .feat-snd{{position:absolute;top:14px;right:14px;z-index:2;border:0;border-radius:999px;padding:0 16px;min-height:40px;font-weight:600;font-size:.85rem;background:rgba(20,10,32,.82);color:#fff;cursor:pointer}}
@@ -466,7 +468,7 @@ ol.sources .host{{opacity:.75}}
     </div>
   </div>
 </div></div>
-{DOCS}{SOURCES}<div class="band light"><div class="wrap"><footer>Profile prepared by {e(agency or "V Formation Consulting")}.</footer></div></div>
+{DOCS}{SOURCES}{FEATURE_END}<div class="band light"><div class="wrap"><footer>Profile prepared by {e(agency or "V Formation Consulting")}.</footer></div></div>
 </main>
 <div id="toast" hidden role="status"></div>
 <script>
