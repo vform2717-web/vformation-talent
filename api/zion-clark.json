@@ -128,6 +128,7 @@
   "https://vform2717-web.github.io/vformation-talent/zion-clark/photos/10.jpg"
  ],
  "showcaseVideos": [],
+ "featureVideo": "https://vform2717-web.github.io/vformation-talent/zion-clark/feature.mp4",
  "brands": [
   {
    "name": "Netflix",
@@ -163,6 +164,6 @@
    "name": "Gladiator Challenge"
   }
  ],
- "updatedAt": 1794265163398,
+ "updatedAt": 1796347025893,
  "base": "https://vform2717-web.github.io/vformation-talent/"
 }
