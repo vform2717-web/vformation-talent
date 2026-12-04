@@ -125,18 +125,21 @@ if any(data.get(k) for k, _ in ckeys):
 aud = [a.strip() for a in str(data.get("audiences", "")).split(",") if a.strip()]
 
 # full-width feature video under the summary; left out entirely when there is none
+FEATURE_JS = '<script>(function(){var box=document.currentScript.previousElementSibling;if(!box)return;var v=box.querySelector("video"),f=box.querySelector("iframe[data-src]");\nif(f){var go=function(){if(!f.src)f.src=f.getAttribute("data-src")};if(!("IntersectionObserver" in window)){go();return}var fo=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting&&e.intersectionRatio>=0.5){go();fo.disconnect()}})},{threshold:[0,0.5]});fo.observe(f);return}\nif(!v)return;v.muted=true;v.defaultMuted=true;v.playsInline=true;var b=document.createElement("button");b.type="button";b.className="feat-snd";b.textContent="Turn sound on";\nb.addEventListener("click",function(){v.muted=false;v.play().catch(function(){});b.remove()});box.appendChild(b);\nv.addEventListener("volumechange",function(){if(!v.muted)b.remove()});v.addEventListener("pause",function(){if(!v._auto)v._userPaused=true;v._auto=false});v.addEventListener("play",function(){v._userPaused=false});\nif(!("IntersectionObserver" in window))return;new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting&&e.intersectionRatio>=0.5){if(v.paused&&!v._userPaused&&!v.ended)v.play().catch(function(){})}else if(!v.paused){v._auto=true;v.pause()}})},{threshold:[0,0.5]}).observe(v)})();</script>'
+
+
 def feature_html():
     src = data.get("featurePublic") or ""
     if src:
-        return f'<div class="feature"><video controls preload="metadata" playsinline src="{e(src)}" aria-label="{e(first)} feature video"></video></div>'
+        return f'<div class="feature"><video controls muted preload="metadata" playsinline src="{e(src)}" aria-label="{e(first)} feature video"></video></div>' + FEATURE_JS
     link = href(data.get("featureLink", ""))
     if not link:
         return ""
     m = re.search(r"(?:youtube\.com/(?:watch\?(?:.*&)?v=|embed/|shorts/|live/)|youtu\.be/)([\w-]{6,})", link)
     v = re.search(r"vimeo\.com/(?:video/)?(\d+)", link)
-    emb = f"https://www.youtube-nocookie.com/embed/{m.group(1)}?rel=0" if m else (f"https://player.vimeo.com/video/{v.group(1)}" if v else "")
+    emb = f"https://www.youtube-nocookie.com/embed/{m.group(1)}?rel=0&autoplay=1&mute=1&playsinline=1" if m else (f"https://player.vimeo.com/video/{v.group(1)}?autoplay=1&muted=1&playsinline=1" if v else "")
     if emb:
-        return f'<div class="feature"><iframe src="{e(emb)}" title="{e(first)} feature video" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen loading="lazy"></iframe></div>'
+        return f'<div class="feature"><iframe data-src="{e(emb)}" title="{e(first)} feature video" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe></div>' + FEATURE_JS
     return f'<div class="feature feature-link"><a class="btn primary" href="{e(link)}" target="_blank" rel="noopener">&#9654; Watch {e(first)}&#39;s video</a></div>'
 
 
@@ -374,6 +377,8 @@ blockquote{{border-left-color:var(--gold);font-size:1rem}}
 html,body{{overflow-x:clip}}
 .feature{{width:100vw;margin-left:calc(50% - 50vw);background:#000}}
 .feature video,.feature iframe{{display:block;width:100%;max-height:86vh;aspect-ratio:16/9;object-fit:contain;background:#000;border:0}}
+.feature{{position:relative}}
+.feat-snd{{position:absolute;top:14px;right:14px;z-index:2;border:0;border-radius:999px;padding:0 16px;min-height:40px;font-weight:600;font-size:.85rem;background:rgba(20,10,32,.82);color:#fff;cursor:pointer}}
 .feature-link{{display:flex;justify-content:center;align-items:center;padding:56px 16px;background:var(--band)}}
 @media print{{.feature{{display:none}}}}
 /* print / PDF: light theme, full-bleed bands, no interactive bits */
