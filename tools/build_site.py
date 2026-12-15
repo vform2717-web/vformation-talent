@@ -169,6 +169,19 @@ for item in manifest:
     print("built", slug, len(rel_photos), "photos", len(rel_videos), "videos")
 
 roster.sort(key=lambda r: r["name"])
+# talent no longer live (switched off in the CRM, or no longer ready): take their pages down
+try:
+    _old = {r["slug"] for r in json.load(open(os.path.join(site, "api", "talent.json"), encoding="utf-8")).get("talent", [])}
+except Exception:
+    _old = set()
+for _slug in sorted(_old - {r["slug"] for r in roster}):
+    if _slug and "/" not in _slug and os.path.isfile(os.path.join(site, _slug, "index.html")):
+        shutil.rmtree(os.path.join(site, _slug), ignore_errors=True)
+        print("removed", _slug)
+    try:
+        os.remove(os.path.join(site, "api", f"{_slug}.json"))
+    except OSError:
+        pass
 stamp = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 json.dump({"base": BASE, "updated": stamp, "count": len(roster), "talent": roster}, open(os.path.join(site, "api", "talent.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 shutil.copy(os.path.join(HERE, "embed.js"), os.path.join(site, "embed.js"))
