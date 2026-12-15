@@ -50,6 +50,9 @@ def run(site):
             continue
         i += len("<body>")
         s = s[:i] + "\n" + bar(roster, r["slug"]) + s[i:]
+        # the logo at the top of a talent page goes back to the page with all talent
+        s = s.replace('<a class="vlogo" href="https://vformationconsulting.com/" target="_blank" rel="noopener" aria-label="V Formation Consulting">',
+                      '<a class="vlogo" href="../" aria-label="All V Formation talent">')
         open(p, "w", encoding="utf-8").write(s)
         print("nav added", r["slug"])
 
