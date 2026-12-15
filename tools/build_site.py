@@ -172,6 +172,8 @@ roster.sort(key=lambda r: r["name"])
 stamp = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 json.dump({"base": BASE, "updated": stamp, "count": len(roster), "talent": roster}, open(os.path.join(site, "api", "talent.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 shutil.copy(os.path.join(HERE, "embed.js"), os.path.join(site, "embed.js"))
+import talent_nav
+talent_nav.run(site)
 if "github.io" not in DOMAIN:
     open(os.path.join(site, "CNAME"), "w").write(DOMAIN.split("/")[0] + "\n")
 open(os.path.join(site, ".nojekyll"), "w").write("")
