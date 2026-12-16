@@ -136,7 +136,12 @@
   "https://vform2717-web.github.io/vformation-talent/garin-heslop/photos/6.jpg",
   "https://vform2717-web.github.io/vformation-talent/garin-heslop/photos/7.jpg"
  ],
- "showcaseVideos": [],
+ "showcaseVideos": [
+  {
+   "src": "https://vform2717-web.github.io/vformation-talent/garin-heslop/videos/1.mp4",
+   "filter": ""
+  }
+ ],
  "featureVideo": "https://vform2717-web.github.io/vformation-talent/garin-heslop/feature.mp4",
  "brands": [
   {
@@ -156,6 +161,6 @@
    "name": "Green Entrepreneur"
   }
  ],
- "updatedAt": 1797393405739,
+ "updatedAt": 1797394098841,
  "base": "https://vform2717-web.github.io/vformation-talent/"
 }
