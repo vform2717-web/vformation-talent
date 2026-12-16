@@ -137,7 +137,7 @@
   "https://vform2717-web.github.io/vformation-talent/garin-heslop/photos/7.jpg"
  ],
  "showcaseVideos": [],
- "featureVideo": "",
+ "featureVideo": "https://vform2717-web.github.io/vformation-talent/garin-heslop/feature.mp4",
  "brands": [
   {
    "name": "Forbes",
@@ -156,6 +156,6 @@
    "name": "Green Entrepreneur"
   }
  ],
- "updatedAt": 1794262595338,
+ "updatedAt": 1797393405739,
  "base": "https://vform2717-web.github.io/vformation-talent/"
 }
