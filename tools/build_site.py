@@ -264,3 +264,7 @@ h2{{margin:34px 0 8px}}table{{border-collapse:collapse;width:100%}}td{{border-bo
 embed = theme.inject(embed, theme.SITE_CSS)
 open(os.path.join(site, "embed.html"), "w", encoding="utf-8").write(embed)
 print("roster", len(roster), "skipped (not ready):", ", ".join(skipped) or "none")
+
+# link previews for texts and social posts: a designed 1200x630 image per talent and for the roster
+import share_cards
+share_cards.run(site, BASE)
