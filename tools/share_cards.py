@@ -176,7 +176,33 @@ def run(site, base):
         set_tags(os.path.join(site, "index.html"), base, f"{base}share.jpg?v={ver(os.path.join(site, 'share.jpg'))}",
                  f"V Formation talent: {names}", "V Formation Talent Roster",
                  short(f"Book {names}. Speakers, athletes and leaders represented by V Formation Consulting.", 190))
+    edit_pages(site, base, people, ver)
     print("share images:", len(jobs))
+
+
+def edit_pages(site, base, people, ver):
+    """<slug>/edit/: a link with the talent's preview that opens their own ID card (only invited people get in)."""
+    try:
+        links = json.load(open(os.path.join(site, "site.json"), encoding="utf-8")).get("editLinks", {})
+    except Exception:
+        links = {}
+    for r, _ in people:
+        slug, to = r["slug"], links.get(r["slug"], "")
+        if not re.match(r"^https://claude\.ai/artifact/[A-Za-z0-9_-]+$", to or ""):
+            continue
+        first = r["name"].split()[0]
+        img = f"{base}{slug}/share.jpg?v={ver(os.path.join(site, slug, 'share.jpg'))}"
+        d = os.path.join(site, slug, "edit")
+        os.makedirs(d, exist_ok=True)
+        p = os.path.join(d, "index.html")
+        open(p, "w", encoding="utf-8").write(f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<title>{e(r['name'])} | Update your V Formation profile</title>
+<style>body{{margin:0;min-height:100vh;display:grid;place-items:center;background:#1E0B33;color:#fff;font:17px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;text-align:center;padding:24px}}a{{color:#1E0B33;background:#E3B94C;font-weight:800;text-decoration:none;padding:14px 26px;border-radius:999px;display:inline-block;margin-top:18px}}</style>
+<script>location.replace({json.dumps(to)});</script></head><body><div><p>Opening {e(first)}'s V Formation ID card&hellip;</p><a href="{e(to)}">Open my ID card</a></div></body></html>""")
+        set_tags(p, f"{base}{slug}/edit/", img, f"{r['name']}, represented by V Formation Consulting",
+                 f"{r['name']} | Update your V Formation profile",
+                 f"{first}, tap to open your Talent ID Card and make updates. Only you can edit it.")
 
 
 if __name__ == "__main__":

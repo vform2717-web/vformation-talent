@@ -8,5 +8,12 @@
   "t-zion",
   "t-mike"
  ],
- "note": "Profiles go live when their ID card is marked Ready for outreach, or when their talent id is in alwaysLive. Rebuilt daily by a scheduled task."
+ "note": "Profiles go live when their ID card is marked Ready for outreach, or when their talent id is in alwaysLive. Rebuilt daily by a scheduled task. editLinks: each talent's own ID card, reached through <slug>/edit/ so the link shows a designed preview when texted. Only people invited to that card can open it.",
+ "editLinks": {
+  "garin-heslop": "https://claude.ai/artifact/BJgpimSFDzdpxKvX8wR1pQ",
+  "beaver-fleming": "https://claude.ai/artifact/MLFXUsercyBL6RaDcZzu87",
+  "austin-hatch": "https://claude.ai/artifact/PdtrgAzJsuJ94b8Goo94H3",
+  "zion-clark": "https://claude.ai/artifact/XCe2Aot4PqXLzzf6YQhayo",
+  "mike-lemaire": "https://claude.ai/artifact/LjhYjbbQL2vARtn3pbL3AS"
+ }
 }
